@@ -1,30 +1,30 @@
 name: eShopOnWeb Build and Test
 
-#Triggers (uncomment line below to use it)
+# Triggers (uncomment line below to use it)
 on: workflow_dispatch
 
-#Environment variables https://docs.github.com/en/actions/learn-github-actions/environment-variables
+# Environment variables https://docs.github.com/en/actions/learn-github-actions/environment-variables
 env:
   RESOURCE-GROUP: rg-eshoponweb-westeurope
   LOCATION: westeurope
   TEMPLATE-FILE: infra/webapp.bicep
   SUBSCRIPTION-ID: 0a01aef9-dd74-4a79-a0a7-7a1460eaa1b5
-  WEBAPP-NAME: RESOURCE-GROUP: rg-eshoponweb-westeurope
+  WEBAPP-NAME: devops-webapp-westeurope-3047613665
 
 jobs:
-  #Build, test and publish .net web project in repository
+  # Build, test and publish .net web project in repository
   buildandtest:
     runs-on: ubuntu-latest
     steps:
-      #checkout the repository
+      # checkout the repository
       - uses: actions/checkout@v5
-      #prepare runner for desired .net version SDK
+      # prepare runner for desired .net version SDK
       - name: Setup .NET
         uses: actions/setup-dotnet@v5
         with:
           dotnet-version: "8.0.x"
           dotnet-quality: "preview"
-      #Build/Test/Publish the .net project
+      # Build/Test/Publish the .net project
       - name: Build with dotnet
         run: dotnet build ./eShopOnWeb.sln --configuration Release
       - name: Test with dotnet
@@ -55,21 +55,21 @@ jobs:
     environment:
       name: "Development"
     steps:
-      #Download the publish files created in previous job
+      # Download the publish files created in previous job
       - name: Download artifact from build job
         uses: actions/download-artifact@v6
         with:
           name: .net-app
           path: .net-app
 
-      #Download the bicep templates from previous job
+      # Download the bicep templates from previous job
       - name: Download artifact from build job
         uses: actions/download-artifact@v6
         with:
           name: bicep-template
           path: bicep-template
 
-      #Login in your azure subscription using a service principal (credentials stored as GitHub Secret in repo)
+      # Login in your azure subscription using a service principal (credentials stored as GitHub Secret in repo)
       - name: Azure Login
         uses: azure/login@v2
         with:
@@ -86,13 +86,12 @@ jobs:
           failOnStdErr: false
 
       # Publish website to Azure App Service (WebApp)
-      # Step disabled due to issue where the site sometimes can't be found: https://github.com/microsoft/pipelines-appservice-lib/issues/56. Instead deploy using CLI
       - name: Publish Website to WebApp
-        if: false #Disable step due to comment above
+        if: false
         uses: Azure/webapps-deploy@v3
         with:
           type: ZIP
-          app-name: ${{ env.WEBAPP-NAME  }}
+          app-name: ${{ env.WEBAPP-NAME }}
           package: .net-app/app.zip
 
       # Publish website to Azure App Service using CLI (WebApp)
